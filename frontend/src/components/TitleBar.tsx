@@ -2,14 +2,34 @@ import { Button } from "./ui/button";
 import { Columns2, Plus, Rows2, Search } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import Tab from "./Tab";
+import { useLayoutStore } from "@/layout/store";
+
+export type TabItem = {
+  id: string;
+  title: string;
+};
 
 const TitleBar = () => {
+  const { layout } = useLayoutStore((state) => state);
+
+  const tabs: TabItem[] = layout.tabs.map((item) => ({
+    id: item.id,
+    title: item.title,
+  }));
+  const activeTab =
+    layout.tabs.find((t) => t.id === layout.activeTabId) ?? layout.tabs[0];
+
   return (
     <div className="h-13 border-b flex items-center pl-22 pt-1 w-full pr-4">
       {/* Tabs list */}
       <div className="flex flex-1 items-center gap-x-1">
-        <Tab name="root/nexus/project" active={true} />
-        <Tab name="/user/makdoom/nexus" active={false} />
+        {tabs.map((tab) => (
+          <Tab
+            key={tab.id}
+            title={tab.title}
+            isActive={tab.id === activeTab?.id}
+          />
+        ))}
 
         <Button
           variant="secondary"
@@ -38,7 +58,7 @@ const TitleBar = () => {
         </Button>
 
         <Tooltip>
-          <TooltipTrigger>
+          <TooltipTrigger asChild>
             <Button
               variant="outline"
               size="icon-sm"

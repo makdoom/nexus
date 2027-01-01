@@ -1,8 +1,10 @@
+import Workspace from "./Workspace";
+
 const App = () => {
   return (
-    <>
-      <h1 className="text-red-400">Hello Nexus</h1>
-    </>
+    <div className="flex flex-col">
+      <Workspace />
+    </div>
   );
 };
 

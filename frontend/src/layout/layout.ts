@@ -137,3 +137,94 @@ export const closeTab = (
     released: collectSessionIds(tab.root),
   };
 };
+
+export function iterPanes(layout: LayoutType): PaneNode[] {
+  const out: PaneNode[] = [];
+  for (const tab of layout.tabs) collectPanes(tab.root, out);
+  return out;
+}
+
+// TODO: need to re-check again
+const collectPanes = (root: Node, out: PaneNode[]) => {
+  if (root.kind === "pane") {
+    out.push(root);
+    return;
+  }
+  collectPanes(root.children[0], out);
+  collectPanes(root.children[1], out);
+};
+
+export const findPane = (
+  layout: LayoutType,
+  paneId: string,
+): PaneNode | undefined => {
+  for (const tab of layout.tabs) {
+    const pane = findPaneIn(tab.root, paneId);
+    if (pane) return pane;
+  }
+  return undefined;
+};
+
+const findPaneIn = (root: Node, paneId: string): PaneNode | undefined => {
+  if (root.kind === "pane") return root.id === paneId ? root : undefined;
+  return (
+    findPaneIn(root.children[0], paneId) ?? findPaneIn(root.children[1], paneId)
+  );
+};
+
+const findTabByPane = (layout: LayoutType, paneId: string): Tab | undefined => {
+  return layout.tabs.find((tab) => findPaneIn(tab.root, paneId) !== undefined);
+};
+
+export const attachSession = (
+  layout: LayoutType,
+  paneId: string,
+  sessionId: string,
+): LayoutType => {
+  console.log("here from attaching sesion");
+  const pane = findPane(layout, paneId);
+  if (!pane || pane.state.kind !== "starting") return layout;
+  return setPaneState(layout, paneId, { kind: "running", sessionId });
+};
+
+const setPaneState = (
+  layout: LayoutType,
+  paneId: string,
+  state: PaneState,
+): LayoutType => {
+  const tab = findTabByPane(layout, paneId);
+  if (!tab) return layout;
+  const root = mapPane(tab.root, paneId, (p) => ({ ...p, state }));
+  if (root === null || root === undefined) return layout; // unreachable
+  return replaceTabRoot(layout, tab.id, root);
+};
+
+const replaceTabRoot = (
+  layout: LayoutType,
+  tabId: string,
+  root: Node,
+): LayoutType => {
+  return {
+    ...layout,
+    tabs: layout.tabs.map((tab) => (tab.id === tabId ? { ...tab, root } : tab)),
+  };
+};
+
+const mapPane = (
+  root: Node,
+  paneId: string,
+  transform: (pane: PaneNode) => Node | null,
+): Node | null | undefined => {
+  if (root.kind === "pane") {
+    if (root.id !== paneId) return root;
+    return transform(root);
+  }
+  const first = mapPane(root.children[0], paneId, transform);
+  const second = mapPane(root.children[1], paneId, transform);
+  if (first === undefined && second === undefined) return root;
+  const a = first === undefined ? root.children[0] : first;
+  const b = second === undefined ? root.children[1] : second;
+  if (a === null) return b as Node; // collapse: the survivor takes the split's place
+  if (b === null) return a; // collapse
+  return { ...root, children: [a, b] };
+};

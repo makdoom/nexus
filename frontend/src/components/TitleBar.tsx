@@ -3,6 +3,8 @@ import { Columns2, Plus, Rows2, Search } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import Tab from "./Tab";
 import { useLayoutStore } from "@/layout/store";
+import { useRef } from "react";
+import { useSessionReconciler } from "@/hooks/useSessionReconciler";
 
 export type TabItem = {
   id: string;
@@ -11,6 +13,10 @@ export type TabItem = {
 
 const TitleBar = () => {
   const { layout } = useLayoutStore((state) => state);
+
+  console.log(layout);
+  const abandonedRef = useRef(new Set<string>());
+  useSessionReconciler({ abandoned: abandonedRef });
 
   const tabs: TabItem[] = layout.tabs.map((item) => ({
     id: item.id,

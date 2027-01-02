@@ -2,7 +2,10 @@ module github.com/makdoom/nexus
 
 go 1.26.0
 
-require github.com/wailsapp/wails/v3 v3.2.0
+require (
+	github.com/creack/pty v1.1.25
+	github.com/wailsapp/wails/v3 v3.2.0
+)
 
 require (
 	github.com/coder/websocket v1.8.14 // indirect

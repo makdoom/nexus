@@ -9,7 +9,8 @@ type LayoutStore = {
   addTab: (options?: Layout.AddTabOptions) => { tabId: string; paneId: string };
   setActiveTab: (tabId: string) => void;
   closeTab: (tabId: string) => Layout.LayoutType;
-  // ... more actions
+
+  attach: (paneId: string, sessionId: string) => void;
 };
 
 export const useLayoutStore = create<LayoutStore>((set, get) => ({
@@ -36,4 +37,7 @@ export const useLayoutStore = create<LayoutStore>((set, get) => ({
     set({ layout: next });
     return next;
   },
+
+  attach: (paneId, sessionId) =>
+    set((s) => ({ layout: Layout.attachSession(s.layout, paneId, sessionId) })),
 }));
